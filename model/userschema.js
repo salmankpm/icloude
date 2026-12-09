@@ -1,18 +1,21 @@
-import mongoose from 'mongoose'
+const mongoose = require('mongoose');
 
-export const userSchema=mongoose.Schema({
-    username:{
-        type:String,
-        required:true
+const userSchema = new mongoose.Schema({
+    username: {
+        type: String,
+        required: true,
+        trim: true
     },
-    password:{
-         type:String,
-        required:true 
+    password: {
+        type: String,
+        required: true
     },
-     isBlocked: {
+    isBlocked: {
         type: Boolean,
         default: false
     }
-})
+});
 
-export const registerModel=mongoose.model('userregister',userSchema)
+const registerModel = mongoose.models.userregister || mongoose.model('userregister', userSchema);
+
+module.exports = { userSchema, registerModel };

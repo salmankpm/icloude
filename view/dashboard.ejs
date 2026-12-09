@@ -193,7 +193,7 @@
                     <ul class="filter-list">
                         <li>Total Users <span><%= totalUsers %></span></li>
                         <li>Total Products <span><%= prodectCount %></span></li>
-                        <li>Revenue <span>₹2,450</span></li>
+                        <li>Revenue <span>₹<%= typeof totalRevenue !== 'undefined' ? totalRevenue : 0 %></span></li>
                     </ul>
                 </div>
             </div>

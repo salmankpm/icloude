@@ -1,29 +1,30 @@
+const mongoose = require('mongoose');
 
-import mongoose from 'mongoose'
-
-export const prodectSchema=mongoose.Schema({
-    name:{
-        type:String,
-        required:true,
-       uppercase: true
+const prodectSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: true,
+        uppercase: true
     },
-    price:{
-         type:String,
-        required:true 
+    price: {
+        type: String,
+        required: true
     },
-    category:{
-         type:String,
-        required:true,
-        uppercase: true 
+    category: {
+        type: String,
+        required: true,
+        uppercase: true
     },
-    image:{
-        type:String
+    image: {
+        type: String
     },
-    isDeleted:{
-        type:Boolean,
-        default:false,
-        require:true
+    isDeleted: {
+        type: Boolean,
+        default: false,
+        required: true
     }
-})
+});
 
-export const prodectModel =mongoose.model('Prodect',prodectSchema)
+const prodectModel = mongoose.models.Prodect || mongoose.model('Prodect', prodectSchema);
+
+module.exports = { prodectSchema, prodectModel };

@@ -194,18 +194,23 @@
 <nav>
     <div class="logo">I CLOUDS</div>
     <div class="nav-links" id="navLinks">
-        <a href="/">Home</a>
-        <a href="/shop">Shop</a>
-        <a href="#">Accessories</a>
-        <a href="/contact">Contact</a>
+        <a href="/index">Home</a>
+        <a href="#products">Shop</a>
+        <a href="/orders">My Orders</a>
     </div>
     <div class="account-actions">
         <a href="/getmaincart">🛒 Bag</a>
-        <button onclick="toggleMenu(event)">Account ▾</button>
+        <button onclick="toggleMenu(event)"><%= (typeof currentUser !== 'undefined' && currentUser) ? currentUser.username : 'Account' %> ▾</button>
         <div class="dropdown" id="menu">
+            <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+                <a href="/orders">My Orders</a>
+                <a href="/getmaincart">Shopping Bag</a>
+                <a href="/logoutuser">Logout</a>
+            <% } else { %>
+                <a href="/userlogin">Sign In</a>
+                <a href="/usersignup">Sign Up</a>
+            <% } %>
             <a href="/admin/login">Admin</a>
-            <a href="/usersignup">User</a>
-            <a href="/logoutuser">Logout</a>
         </div>
         <button class="nav-toggle" onclick="toggleNav(event)">☰</button>
     </div>
@@ -218,41 +223,50 @@
     </div>
 </section>
 
-<div class="search-section">
-    <input type="text" placeholder="Search for products, tech, and more...">
-    <button>Search</button>
-</div>
+<form class="search-section" action="/index" method="GET">
+    <% if (typeof selectedCategory !== 'undefined' && selectedCategory) { %>
+        <input type="hidden" name="category" value="<%= selectedCategory %>">
+    <% } %>
+    <input type="text" name="search" value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>" placeholder="Search for products, tech, and more...">
+    <button type="submit">Search</button>
+</form>
 
-<main class="main-container">
+<main class="main-container" id="products">
     <aside class="sidebar">
         <h4>Category</h4>
         <div class="cat-list">
             <a href="/index" class="cat-item">
                 <span>📦 All Products</span>
-                <span class="cat-count"><%= prodects.length %></span>
+                <span class="cat-count"><%= typeof allCount !== 'undefined' ? allCount : prodects.length %></span>
             </a>
             
             <!-- Dynamic Category Loop -->
             <% 
-               
-               let categories = [...new Set(prodects.map(p => p.category))]; 
-               categories.forEach(cat => { 
+               let catList = (typeof categories !== 'undefined' && categories.length) ? categories : [...new Set(prodects.map(p => p.category))]; 
+               catList.forEach(cat => { 
             %>
-                <a href="/index?category=<%= cat %>" class="cat-item">
-                    <span style="text-transform: capitalize;"> <%= cat %></span>
+                <a href="/index?category=<%= encodeURIComponent(cat) %>" class="cat-item">
+                    <span style="text-transform: capitalize;"><%= cat %></span>
                 </a>
             <% }) %>
         </div>
     </aside>
 
     <section>
+        <% if (prodects.length === 0) { %>
+            <div style="text-align: center; padding: 60px 20px; color: #6B7280;">
+                <h3 style="margin-bottom: 10px; color: #111827;">No products found</h3>
+                <p style="margin-bottom: 20px;">Try clearing your search or selecting another category.</p>
+                <a href="/index" style="display:inline-block; background:black; color:white; padding:10px 24px; border-radius:30px; text-decoration:none; font-size:13px; font-weight:600;">View All Products</a>
+            </div>
+        <% } else { %>
         <div class="grid">
             <% for(let i=0; i<prodects.length; i++){ %>
             <div class="card">
                 <div class="img-wrapper">
                    
                     <span class="tag"><%= prodects[i].category %></span>
-                    <img src="/image/<%= prodects[i].image %>">
+                    <img src="/image/<%= prodects[i].image %>" alt="<%= prodects[i].name %>">
                 </div>
                 
                 <div class="info-row">
@@ -265,11 +279,12 @@
 
                 <div class="btn-group">
                     <button class="btn-add" onclick="window.location='/add-to-cart?prodectId=<%=prodects[i]._id%>'">Add To Bag</button>
-                    <button class="btn-buy" onclick="window.location='/getmaincart'">Buy Now</button>
+                    <button class="btn-buy" onclick="window.location='/buy-now?prodectId=<%=prodects[i]._id%>'">Buy Now</button>
                 </div>
             </div>
             <% } %>
         </div>
+        <% } %>
     </section>
 </main>
 

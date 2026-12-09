@@ -35,7 +35,7 @@
             background: var(--bg-deep);
             width: 100%;
             max-width: 1000px;
-            height: 650px;
+            min-height: 650px;
             display: flex;
             flex-direction: row-reverse; /* Flips image to right side for variety */
             border-radius: 24px;
@@ -153,6 +153,16 @@
 
         .login-link span { color: var(--sage-accent); }
 
+        .error-alert {
+            background: rgba(255, 77, 77, 0.12);
+            border: 1px solid rgba(255, 77, 77, 0.45);
+            color: #ff9c9c;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
         /* RESPONSIVE */
         @media (max-width: 850px) {
             .visual-side { display: none; }
@@ -178,11 +188,16 @@
         <h2>Create account</h2>
         <p class="subtitle">Join a community of visionaries and unlock premium resources.</p>
 
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="error-alert"><%= error %></div>
+        <% } %>
+
         <form action="/usersignup" method="POST">
+            <input type="hidden" name="next" value="<%= typeof next !== 'undefined' ? next : '' %>">
             
             <div class="field-wrap">
                 <label class="input-label">Username</label>
-                <input type="text" name="username" placeholder="Username" required>
+                <input type="text" name="username" placeholder="Username" value="<%= typeof username !== 'undefined' ? username : '' %>" required>
             </div>
 
             <div class="field-wrap">
@@ -198,7 +213,7 @@
             <button type="submit">Create account</button>
         </form>
 
-        <a href="/userlogin" class="login-link">Already have an account? <span>Sign In</span></a>
+        <a href="/userlogin<%= typeof next !== 'undefined' && next ? '?next=' + encodeURIComponent(next) : '' %>" class="login-link">Already have an account? <span>Sign In</span></a>
     </div>
 
 </div>

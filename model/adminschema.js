@@ -1,10 +1,12 @@
-import mongoose from 'mongoose'
+const mongoose = require('mongoose');
 
 const adminSchema = new mongoose.Schema({
-  id:  { type: String},
-  username:  { type: String, required: true },
-  email:  { type: String, required: true },
-  password: { type: String, required: true },
-})
+    id: { type: String },
+    username: { type: String, required: true },
+    email: { type: String, required: true },
+    password: { type: String, required: true }
+});
 
-export const adminSchemaModels = mongoose.model('adminCollection', adminSchema)
+const adminSchemaModels = mongoose.models.adminCollection || mongoose.model('adminCollection', adminSchema);
+
+module.exports = { adminSchemaModels };

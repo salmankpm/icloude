@@ -204,9 +204,13 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav mx-auto">
-                    
+                    <li class="nav-item"><a class="nav-link" href="/index">Shop</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/orders">My Orders</a></li>
                 </ul>
-                <div class="d-flex align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+                        <span class="small text-muted me-2">Hi, <%= currentUser.username %></span>
+                    <% } %>
                     <a href="/logoutuser" class="btn btn-outline-dark btn-sm px-4 rounded-pill mt-2 mt-lg-0">Logout</a>
                 </div>
             </div>
@@ -226,27 +230,39 @@
         <div class="row g-5">
             <!-- Left Side: Items -->
             <div class="col-lg-8">
+                <% if (prodectDetails.length === 0) { %>
+                    <div class="text-center py-5 border rounded-3 bg-light">
+                        <h4 class="fw-semibold mb-2">Your shopping bag is empty</h4>
+                        <p class="text-muted small mb-4">Add some products from the store to get started.</p>
+                        <a href="/index" class="btn btn-dark rounded-pill px-4">Browse Products</a>
+                    </div>
+                <% } else { %>
                 <div class="table-responsive">
                     <table class="table cart-table align-middle">
                         <thead>
                             <tr>
                                 <th>Product</th>
                                 <th>Category</th>
+                                <th>Qty</th>
                                 <th>Price</th>
                                 <th class="text-end">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             <% let subtotal = 0; 
+                               let totalQty = 0;
                                for(let i = 0; i < prodectDetails.length; i++){ 
                                if(!prodectDetails[i]) continue;
-                               subtotal += Number(prodectDetails[i].price); %>
+                               const unitPrice = Number(String(prodectDetails[i].price || '0').replace(/[^0-9.]/g, '')) || 0;
+                               const qty = prodectDetails[i].quantity || 1;
+                               subtotal += unitPrice * qty;
+                               totalQty += qty; %>
                             
                             <tr class="cart-item-row">
                                 <td class="py-4">
                                     <div class="d-flex align-items-center">
                                         <div class="product-img-box shadow-sm">
-                                            <img src="/image/<%= prodectDetails[i].image %>" alt="">
+                                            <img src="/image/<%= prodectDetails[i].image %>" alt="<%= prodectDetails[i].name %>">
                                         </div>
                                         <div class="item-info ms-3">
                                             <h5><%= prodectDetails[i].name %></h5>
@@ -255,7 +271,14 @@
                                     </div>
                                 </td>
                                 <td class="text-muted"><%= prodectDetails[i].category %></td>
-                                <td class="price-text">₹ <%= prodectDetails[i].price %></td>
+                                <td>
+                                    <div class="d-inline-flex align-items-center border rounded-pill px-2 py-1">
+                                        <a href="/decreasecart?prodectId=<%= prodectDetails[i]._id %>" class="text-dark text-decoration-none px-2 fw-bold">−</a>
+                                        <span class="px-2 small fw-semibold"><%= qty %></span>
+                                        <a href="/increasecart?prodectId=<%= prodectDetails[i]._id %>" class="text-dark text-decoration-none px-2 fw-bold">+</a>
+                                    </div>
+                                </td>
+                                <td class="price-text">₹ <%= unitPrice * qty %></td>
                                 <td class="text-end">
                                     <a href="/placeorder?prodectId=<%= prodectDetails[i]._id %>" class="btn-action btn-buy">Buy</a>
                                     <a href="/deletecart?prodectId=<%= prodectDetails[i]._id %>" class="btn-action btn-remove">✕</a>
@@ -265,6 +288,7 @@
                         </tbody>
                     </table>
                 </div>
+                <% } %>
                 
                 <a href="/index" class="btn btn-link text-dark text-decoration-none mt-3 p-0">
                     ← Continue Shopping
@@ -273,12 +297,22 @@
 
             <!-- Right Side: Summary -->
             <div class="col-lg-4">
+                <% let summarySubtotal = 0;
+                   let summaryCount = 0;
+                   for(let i = 0; i < prodectDetails.length; i++){
+                       if(!prodectDetails[i]) continue;
+                       const p = Number(String(prodectDetails[i].price || '0').replace(/[^0-9.]/g, '')) || 0;
+                       const q = prodectDetails[i].quantity || 1;
+                       summarySubtotal += p * q;
+                       summaryCount += q;
+                   }
+                %>
                 <div class="summary-card shadow-sm">
                     <h4>Order Summary</h4>
                     
                     <div class="summary-line">
-                        <span>Subtotal (<%= prodectDetails.length %> items)</span>
-                        <span>₹ <%= subtotal %></span>
+                        <span>Subtotal (<%= summaryCount %> items)</span>
+                        <span>₹ <%= summarySubtotal %></span>
                     </div>
                     <div class="summary-line">
                         <span>Shipping</span>
@@ -291,10 +325,14 @@
 
                     <div class="summary-line summary-total">
                         <span>Total</span>
-                        <span>₹ <%= subtotal %></span>
+                        <span>₹ <%= summarySubtotal %></span>
                     </div>
 
-                    <button class="btn-checkout shadow">Checkout Now</button>
+                    <% if (prodectDetails.length > 0) { %>
+                        <a href="/checkout" class="btn-checkout shadow d-block text-center text-decoration-none">Checkout Now</a>
+                    <% } else { %>
+                        <button class="btn-checkout shadow" disabled style="opacity: 0.5; cursor: not-allowed;">Checkout Now</button>
+                    <% } %>
                     
                     <div class="mt-4 text-center">
                         <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/PayPal.svg/1200px-PayPal.svg.png" height="20" class="mx-2 opacity-50" alt="">

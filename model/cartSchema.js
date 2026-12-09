@@ -1,32 +1,42 @@
-import mongoose from 'mongoose'
+const mongoose = require('mongoose');
 
-export const prodectSchema=mongoose.Schema({
-    name:{
-        type:String,
-        required:true,
-       uppercase: true
+const cartItemSchema = new mongoose.Schema({
+    productId: {
+        type: String
     },
-    price:{
-         type:String,
-        required:true 
+    name: {
+        type: String,
+        required: true,
+        uppercase: true
     },
-    category:{
-         type:String,
-        required:true,
-        uppercase: true 
+    price: {
+        type: String,
+        required: true
     },
-    image:{
-        type:String
+    category: {
+        type: String,
+        required: true,
+        uppercase: true
     },
-    userId:{
-         type:String,
-        required:true
+    image: {
+        type: String
     },
-    isDeleted:{
-        type:Boolean,
-        default:false,
-        require:true
+    quantity: {
+        type: Number,
+        default: 1,
+        min: 1
+    },
+    userId: {
+        type: String,
+        required: true
+    },
+    isDeleted: {
+        type: Boolean,
+        default: false,
+        required: true
     }
-})
+});
 
-export const cartModel =mongoose.model('cart',prodectSchema)
+const cartModel = mongoose.models.cart || mongoose.model('cart', cartItemSchema);
+
+module.exports = { prodectSchema: cartItemSchema, cartModel };

@@ -35,7 +35,7 @@
             background: var(--bg-deep);
             width: 100%;
             max-width: 1000px;
-            height: 600px;
+            min-height: 600px;
             display: flex;
             border-radius: 24px;
             overflow: hidden;
@@ -154,6 +154,16 @@
 
         .signup-link span { color: var(--sage-accent); }
 
+        .error-alert {
+            background: rgba(255, 77, 77, 0.12);
+            border: 1px solid rgba(255, 77, 77, 0.45);
+            color: #ff9c9c;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
         /* RESPONSIVE */
         @media (max-width: 850px) {
             .visual-side { display: none; }
@@ -179,11 +189,16 @@
         <h2>User Login</h2>
         <p class="subtitle">Enter your details to access your account.</p>
 
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="error-alert"><%= error %></div>
+        <% } %>
+
         <form action="/userlogin" method="POST">
+            <input type="hidden" name="next" value="<%= typeof next !== 'undefined' ? next : '' %>">
             
             <div class="field-wrap">
                 <label class="input-label">Username</label>
-                <input type="text" name="username" placeholder="Username" required>
+                <input type="text" name="username" placeholder="Username" value="<%= typeof username !== 'undefined' ? username : '' %>" required>
             </div>
 
             <div class="field-wrap">
@@ -194,7 +209,7 @@
             <button type="submit">Sign in</button>
         </form>
 
-        <a href="/usersignup" class="signup-link">Don't have an account? <span>Create one</span></a>
+        <a href="/usersignup<%= typeof next !== 'undefined' && next ? '?next=' + encodeURIComponent(next) : '' %>" class="signup-link">Don't have an account? <span>Create one</span></a>
     </div>
 
 </div>
